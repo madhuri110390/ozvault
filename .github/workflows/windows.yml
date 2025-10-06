@@ -17,9 +17,11 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 'stable'
-          channel: 'stable'
+          channel: stable
           cache: true
+
+      - name: Flutter version
+        run: flutter --version
 
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
@@ -42,7 +44,6 @@ jobs:
           $OutDir = "build/windows/x64/runner/Release"
           $Zip = "OZVault-Windows-x64.zip"
           Compress-Archive -Path "$OutDir/*" -DestinationPath $Zip
-          Write-Host "Created $Zip"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
