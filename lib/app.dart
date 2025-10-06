@@ -9,7 +9,6 @@ import 'features/auth/ui/settings_screen.dart';
 import 'features/auth/ui/account_screen.dart';
 import 'features/auth/ui/storage_screen.dart';
 import 'features/auth/domain/auth_notifier.dart';
-import 'features/auth/domain/auth_state.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
