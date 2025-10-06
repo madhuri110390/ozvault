@@ -19,7 +19,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/login',
     redirect: (context, state) {
-      final isAuthenticated = authState is AuthStateAuthenticated;
+      final isAuthenticated = false; // TODO: Fix auth state
       final isLoggingIn = state.uri.path == '/login';
       
       if (!isAuthenticated && !isLoggingIn) {

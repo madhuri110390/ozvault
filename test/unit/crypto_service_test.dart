@@ -60,15 +60,15 @@ void main() {
       final testBytes = Uint8List.fromList(testString.codeUnits);
       
       // Generate checksum
-      final checksum = CryptoService.generateChecksum(testBytes);
+      final checksum = await CryptoService.generateChecksum(testBytes);
       
       // Verify checksum
-      final isValid = CryptoService.verifyChecksum(testBytes, checksum);
+      final isValid = await CryptoService.verifyChecksum(testBytes, checksum);
       expect(isValid, isTrue);
       
       // Test with wrong checksum
       final wrongChecksum = 'wrong_checksum';
-      final isInvalid = CryptoService.verifyChecksum(testBytes, wrongChecksum);
+      final isInvalid = await CryptoService.verifyChecksum(testBytes, wrongChecksum);
       expect(isInvalid, isFalse);
     });
     
@@ -76,8 +76,8 @@ void main() {
       const testString = 'Consistent Test Data';
       final testBytes = Uint8List.fromList(testString.codeUnits);
       
-      final checksum1 = CryptoService.generateChecksum(testBytes);
-      final checksum2 = CryptoService.generateChecksum(testBytes);
+      final checksum1 = await CryptoService.generateChecksum(testBytes);
+      final checksum2 = await CryptoService.generateChecksum(testBytes);
       
       expect(checksum1, equals(checksum2));
     });
