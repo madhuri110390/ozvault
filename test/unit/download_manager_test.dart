@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:oz_vault/features/downloads/data/services/download_manager.dart';
-import 'package:oz_vault/features/downloads/data/models/local_item.dart';
-import 'package:oz_vault/features/manifest/data/models/download_item.dart';
+import 'dart:typed_data';
+import 'package:ozvault/features/downloads/data/services/download_manager.dart';
+import 'package:ozvault/features/downloads/data/models/local_item.dart';
+import 'package:ozvault/features/manifest/data/models/download_item.dart';
+import 'package:ozvault/core/security/security_constraints.dart';
+import 'package:ozvault/core/crypto/crypto_service.dart';
 
 // Mock classes for testing
 class MockAppDatabase {
@@ -110,15 +113,15 @@ void main() {
       final testBytes = Uint8List.fromList(testData.codeUnits);
       
       // Generate checksum
-      final checksum = CryptoService.generateChecksum(testBytes);
+      final checksum = await CryptoService.generateChecksum(testBytes);
       
       // Verify checksum
-      final isValid = CryptoService.verifyChecksum(testBytes, checksum);
+      final isValid = await CryptoService.verifyChecksum(testBytes, checksum);
       expect(isValid, isTrue);
       
       // Test with corrupted data
       final corruptedData = Uint8List.fromList('Corrupted data'.codeUnits);
-      final isInvalid = CryptoService.verifyChecksum(corruptedData, checksum);
+      final isInvalid = await CryptoService.verifyChecksum(corruptedData, checksum);
       expect(isInvalid, isFalse);
     });
     

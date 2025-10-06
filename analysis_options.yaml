@@ -17,7 +17,6 @@ linter:
     avoid_empty_else: true
     avoid_function_literals_in_foreach_calls: true
     avoid_renaming_method_parameters: true
-    avoid_returning_null_for_future: true
     avoid_single_cascade_in_expression_statements: true
     avoid_unnecessary_containers: true
     avoid_unused_constructor_parameters: true
@@ -28,9 +27,7 @@ linter:
     control_flow_in_finally: true
     empty_statements: true
     hash_and_equals: true
-    invariant_booleans: true
-    iterable_contains_unrelated_type: true
-    list_remove_unrelated_type: true
+    
     literal_only_boolean_expressions: true
     no_adjacent_strings_in_list: true
     no_duplicate_case_values: true
@@ -38,7 +35,6 @@ linter:
     no_leading_underscores_for_local_identifiers: true
     no_runtimeType_toString: true
     no_self_assignments: true
-    no_throw_away_final: true
     null_check_on_nullable_type_parameter: true
     overridden_fields: true
     prefer_adjacent_string_concatenation: true

@@ -26,11 +26,9 @@ class AppTheme {
         primary: accentPink,
         secondary: accentPurple,
         surface: primaryDark,
-        background: primaryDark,
         onPrimary: textLight,
         onSecondary: textLight,
         onSurface: textLight,
-        onBackground: textLight,
         onSurfaceVariant: textSecondary,
         outline: dividerColor,
         error: Color(0xFFCF6679),
@@ -50,7 +48,7 @@ class AppTheme {
       ),
 
       // Card Theme
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: cardBackground,
         elevation: 4,
         shape: RoundedRectangleBorder(
@@ -221,7 +219,7 @@ class AppTheme {
       ),
 
       // Dialog Theme
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: cardBackground,
         titleTextStyle: const TextStyle(
           color: textLight,

@@ -71,7 +71,7 @@ class CryptoService {
       return EncryptedData(
         cipherText: Uint8List.fromList(secretBox.cipherText),
         nonce: Uint8List.fromList(secretBox.nonce),
-        mac: Uint8List.fromList(secretBox.mac.bytes),
+        mac: secretBox.mac,
       );
     } catch (e) {
       Logger.error('Failed to encrypt data', e);
