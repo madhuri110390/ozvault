@@ -1,0 +1,53 @@
+name: Build Windows (Flutter)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 'stable'
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Flutter doctor (info)
+        run: flutter doctor -v
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run analyzer
+        run: flutter analyze
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Package artifact
+        shell: pwsh
+        run: |
+          $OutDir = "build/windows/x64/runner/Release"
+          $Zip = "OZVault-Windows-x64.zip"
+          Compress-Archive -Path "$OutDir/*" -DestinationPath $Zip
+          Write-Host "Created $Zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OZVault-Windows-x64
+          path: OZVault-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
