@@ -47,6 +47,7 @@ app.*.map.json
 .env
 .env.local
 .env.production
+.fvm/flutter_sdk/
 
 # Generated files
 *.g.dart

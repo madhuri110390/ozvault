@@ -14,11 +14,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: Install FVM
+        run: dart pub global activate fvm
+
+      - name: Install Flutter via FVM
+        run: fvm install
+
+      - name: Use FVM Flutter
+        shell: pwsh
+        run: |
+          echo "${{ github.workspace }}\\.fvm\\flutter_sdk\\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          flutter --version
 
       - name: Flutter version
         run: flutter --version
