@@ -1,97 +1,97 @@
-name: Build Windows (Flutter)
+# name: Build Windows (Flutter)
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ main ]
-    tags: [ 'v*' ]
+# on:
+#   workflow_dispatch:
+#   push:
+#     branches: [ main ]
+#     tags: [ 'v*' ]
 
-jobs:
-  build-windows:
-    runs-on: windows-latest
+# jobs:
+#   build-windows:
+#     runs-on: windows-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
 
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
+#       - name: Setup Dart
+#         uses: dart-lang/setup-dart@v1
 
-      # Ensure PUB_CACHE path so we can cache pub packages
-      - name: Set PUB_CACHE (Windows)
-        shell: pwsh
-        run: |
-          echo "PUB_CACHE=$env:LOCALAPPDATA\Pub\Cache" >> $env:GITHUB_ENV
+#       # Ensure PUB_CACHE path so we can cache pub packages
+#       - name: Set PUB_CACHE (Windows)
+#         shell: pwsh
+#         run: |
+#           echo "PUB_CACHE=$env:LOCALAPPDATA\Pub\Cache" >> $env:GITHUB_ENV
 
-      # Cache the Flutter SDK that FVM installs
-      - name: Cache FVM Flutter SDK
-        uses: actions/cache@v4
-        with:
-          path: C:\Users\runneradmin\fvm\versions
-          key: fvm-sdk-${{ runner.os }}-${{ hashFiles('.fvm/fvm_config.json') }}
-          restore-keys: |
-            fvm-sdk-${{ runner.os }}-
+#       # Cache the Flutter SDK that FVM installs
+#       - name: Cache FVM Flutter SDK
+#         uses: actions/cache@v4
+#         with:
+#           path: C:\Users\runneradmin\fvm\versions
+#           key: fvm-sdk-${{ runner.os }}-${{ hashFiles('.fvm/fvm_config.json') }}
+#           restore-keys: |
+#             fvm-sdk-${{ runner.os }}-
 
-      # Cache global pub cache (speeds up dart pub global + flutter pub get)
-      - name: Cache Pub packages
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.PUB_CACHE }}
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-          restore-keys: |
-            pub-${{ runner.os }}-
+#       # Cache global pub cache (speeds up dart pub global + flutter pub get)
+#       - name: Cache Pub packages
+#         uses: actions/cache@v4
+#         with:
+#           path: ${{ env.PUB_CACHE }}
+#           key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+#           restore-keys: |
+#             pub-${{ runner.os }}-
 
-      - name: Install FVM
-        run: dart pub global activate fvm
+#       - name: Install FVM
+#         run: dart pub global activate fvm
 
-      - name: Add pub global bin to PATH (Windows)
-        shell: pwsh
-        run: |
-          $pubBin = "$env:LOCALAPPDATA\Pub\Cache\bin"
-          echo $pubBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+#       - name: Add pub global bin to PATH (Windows)
+#         shell: pwsh
+#         run: |
+#           $pubBin = "$env:LOCALAPPDATA\Pub\Cache\bin"
+#           echo $pubBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      # Uses cache if present; downloads only on first run or when version changes
-      - name: Install Flutter via FVM
-        run: fvm install  # no --skip-setup
+#       # Uses cache if present; downloads only on first run or when version changes
+#       - name: Install Flutter via FVM
+#         run: fvm install  # no --skip-setup
 
-      - name: Flutter version
-        run: fvm flutter --version
+#       - name: Flutter version
+#         run: fvm flutter --version
 
-      - name: Enable Windows desktop
-        run: fvm flutter config --enable-windows-desktop
+#       - name: Enable Windows desktop
+#         run: fvm flutter config --enable-windows-desktop
 
-      - name: Flutter doctor (info)
-        run: fvm flutter doctor -v
+#       - name: Flutter doctor (info)
+#         run: fvm flutter doctor -v
 
-      - name: Install dependencies
-        run: fvm flutter pub get
+#       - name: Install dependencies
+#         run: fvm flutter pub get
 
-      - name: Generate code
-        run: fvm flutter packages pub run build_runner build --delete-conflicting-outputs
+#       - name: Generate code
+#         run: fvm flutter packages pub run build_runner build --delete-conflicting-outputs
 
-      # Make analyzer non-blocking for now
-      - name: Run analyzer (non-blocking)
-        continue-on-error: true
-        run: fvm flutter analyze --no-fatal-infos --no-fatal-warnings
+#       # Make analyzer non-blocking for now
+#       - name: Run analyzer (non-blocking)
+#         continue-on-error: true
+#         run: fvm flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: Build Windows release
-        run: fvm flutter build windows --release
+#       - name: Build Windows release
+#         run: fvm flutter build windows --release
 
-      - name: Package artifact
-        shell: pwsh
-        run: |
-          $OutDir = "build/windows/x64/runner/Release"
-          if (-not (Test-Path $OutDir)) {
-            Write-Error "Build output not found: $OutDir"
-          }
-          $Zip = "OZVault-Windows-x64.zip"
-          if (Test-Path $Zip) { Remove-Item $Zip -Force }
-          Compress-Archive -Path "$OutDir/*" -DestinationPath $Zip
+#       - name: Package artifact
+#         shell: pwsh
+#         run: |
+#           $OutDir = "build/windows/x64/runner/Release"
+#           if (-not (Test-Path $OutDir)) {
+#             Write-Error "Build output not found: $OutDir"
+#           }
+#           $Zip = "OZVault-Windows-x64.zip"
+#           if (Test-Path $Zip) { Remove-Item $Zip -Force }
+#           Compress-Archive -Path "$OutDir/*" -DestinationPath $Zip
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: OZVault-Windows-x64
-          path: OZVault-Windows-x64.zip
-          if-no-files-found: error
-          retention-days: 7
+#       - name: Upload artifact
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: OZVault-Windows-x64
+#           path: OZVault-Windows-x64.zip
+#           if-no-files-found: error
+#           retention-days: 7

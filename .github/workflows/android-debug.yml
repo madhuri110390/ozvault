@@ -1,0 +1,71 @@
+name: Build Android Debug (Flutter)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-android-debug:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Flutter with caching
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.5'
+          channel: 'stable'
+          cache: true
+
+      # Java 17 for Android builds
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # Android SDK + platform tools
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      # Accept all Android licenses (non-interactive)
+      - name: Accept Android licenses
+        run: yes | sdkmanager --licenses
+
+      # Optional caches to speed Gradle/artifacts
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Flutter doctor (info)
+        run: flutter doctor -v
+
+      - name: Get packages
+        run: flutter pub get
+
+      # If you use build_runner, keep this. Otherwise you can remove it.
+      - name: Generate code
+        run: flutter packages pub run build_runner build --delete-conflicting-outputs
+
+      # Build debug APK (no signing needed)
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      # Upload the debug APK artifact
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
