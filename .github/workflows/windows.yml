@@ -52,7 +52,7 @@ jobs:
 
       # Uses cache if present; downloads only on first run or when version changes
       - name: Install Flutter via FVM
-        run: fvm install --skip-setup
+        run: fvm install  # no --skip-setup
 
       - name: Flutter version
         run: fvm flutter --version
@@ -69,7 +69,7 @@ jobs:
       - name: Generate code
         run: fvm flutter packages pub run build_runner build --delete-conflicting-outputs
 
-      # Make analyzer non-blocking for now (you can flip this back later)
+      # Make analyzer non-blocking for now
       - name: Run analyzer (non-blocking)
         continue-on-error: true
         run: fvm flutter analyze --no-fatal-infos --no-fatal-warnings
