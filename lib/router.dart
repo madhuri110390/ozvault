@@ -14,12 +14,13 @@ import 'features/auth/ui/storage_screen.dart';
 import 'features/home/ui/home_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // TODO: Fix auth state
+  // final authState = ref.watch(authStateProvider);
   
   return GoRouter(
     initialLocation: '/login',
     redirect: (context, state) {
-      final isAuthenticated = false; // TODO: Fix auth state
+      const isAuthenticated = false; // TODO: Fix auth state
       final isLoggingIn = state.uri.path == '/login';
       
       if (!isAuthenticated && !isLoggingIn) {
