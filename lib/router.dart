@@ -4,10 +4,11 @@ import 'features/auth/domain/auth_notifier.dart';
 // import 'features/auth/domain/auth_state.dart';
 import 'features/auth/ui/login_screen.dart';
 import 'features/manifest/ui/library_screen.dart';
-import 'features/player/ui/audio_player_screen.dart';
-import 'features/player/ui/video_player_screen.dart';
-import 'features/viewers/ui/image_viewer_screen.dart';
-import 'features/viewers/ui/pdf_viewer_screen.dart';
+// TODO: Fix player and viewer imports
+// import 'features/player/ui/audio_player_screen.dart';
+// import 'features/player/ui/video_player_screen.dart';
+// import 'features/viewers/ui/image_viewer_screen.dart';
+// import 'features/viewers/ui/pdf_viewer_screen.dart';
 import 'features/auth/ui/settings_screen.dart';
 import 'features/auth/ui/account_screen.dart';
 import 'features/auth/ui/storage_screen.dart';
@@ -64,38 +65,39 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'storage',
         builder: (context, state) => const StorageScreen(),
       ),
-      GoRoute(
-        path: '/audio-player/:itemId',
-        name: 'audio-player',
-        builder: (context, state) {
-          final itemId = state.pathParameters['itemId']!;
-          return AudioPlayerScreen(itemId: itemId);
-        },
-      ),
-      GoRoute(
-        path: '/video-player/:itemId',
-        name: 'video-player',
-        builder: (context, state) {
-          final itemId = state.pathParameters['itemId']!;
-          return VideoPlayerScreen(itemId: itemId);
-        },
-      ),
-      GoRoute(
-        path: '/image-viewer/:itemId',
-        name: 'image-viewer',
-        builder: (context, state) {
-          final itemId = state.pathParameters['itemId']!;
-          return ImageViewerScreen(itemId: itemId);
-        },
-      ),
-      GoRoute(
-        path: '/pdf-viewer/:itemId',
-        name: 'pdf-viewer',
-        builder: (context, state) {
-          final itemId = state.pathParameters['itemId']!;
-          return PdfViewerScreen(itemId: itemId);
-        },
-      ),
+      // TODO: Fix player and viewer screens
+      // GoRoute(
+      //   path: '/audio-player/:itemId',
+      //   name: 'audio-player',
+      //   builder: (context, state) {
+      //     final itemId = state.pathParameters['itemId']!;
+      //     return AudioPlayerScreen(itemId: itemId);
+      //   },
+      // ),
+      // GoRoute(
+      //   path: '/video-player/:itemId',
+      //   name: 'video-player',
+      //   builder: (context, state) {
+      //     final itemId = state.pathParameters['itemId']!;
+      //     return VideoPlayerScreen(itemId: itemId);
+      //   },
+      // ),
+      // GoRoute(
+      //   path: '/image-viewer/:itemId',
+      //   name: 'image-viewer',
+      //   builder: (context, state) {
+      //     final itemId = state.pathParameters['itemId']!;
+      //     return ImageViewerScreen(itemId: itemId);
+      //   },
+      // ),
+      // GoRoute(
+      //   path: '/pdf-viewer/:itemId',
+      //   name: 'pdf-viewer',
+      //   builder: (context, state) {
+      //     final itemId = state.pathParameters['itemId']!;
+      //     return PdfViewerScreen(itemId: itemId);
+      //   },
+      // ),
     ],
   );
 });
