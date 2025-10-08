@@ -1,6 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/foundation.dart';
 import '../env/app_config.dart';
 import '../logging/logger.dart';
+import 'dart:io';
+import 'windows_secure_storage.dart';
 
 class SecureStorageService {
   static const _storage = FlutterSecureStorage(
@@ -10,7 +13,13 @@ class SecureStorageService {
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,
     ),
+    wOptions: WindowsOptions(
+      useBackwardCompatibility: false,
+    ),
   );
+  
+  // Use Windows-specific storage on Windows
+  static bool get _isWindows => !kIsWeb && Platform.isWindows;
   
   // Auth token
   static Future<String?> getAuthToken() async {

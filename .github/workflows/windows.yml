@@ -17,20 +17,42 @@ jobs:
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
 
+      # Ensure PUB_CACHE path so we can cache pub packages
+      - name: Set PUB_CACHE (Windows)
+        shell: pwsh
+        run: |
+          echo "PUB_CACHE=$env:LOCALAPPDATA\Pub\Cache" >> $env:GITHUB_ENV
+
+      # Cache the Flutter SDK that FVM installs
+      - name: Cache FVM Flutter SDK
+        uses: actions/cache@v4
+        with:
+          path: C:\Users\runneradmin\fvm\versions
+          key: fvm-sdk-${{ runner.os }}-${{ hashFiles('.fvm/fvm_config.json') }}
+          restore-keys: |
+            fvm-sdk-${{ runner.os }}-
+
+      # Cache global pub cache (speeds up dart pub global + flutter pub get)
+      - name: Cache Pub packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.PUB_CACHE }}
+          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            pub-${{ runner.os }}-
+
       - name: Install FVM
         run: dart pub global activate fvm
 
       - name: Add pub global bin to PATH (Windows)
         shell: pwsh
         run: |
-          $pubBin = "$env:LOCALAPPDATA\\Pub\\Cache\\bin"
+          $pubBin = "$env:LOCALAPPDATA\Pub\Cache\bin"
           echo $pubBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      # Uses cache if present; downloads only on first run or when version changes
       - name: Install Flutter via FVM
-        run: fvm install
-
-      - name: Use FVM Flutter
-        run: fvm flutter --version
+        run: fvm install --skip-setup
 
       - name: Flutter version
         run: fvm flutter --version
@@ -47,8 +69,10 @@ jobs:
       - name: Generate code
         run: fvm flutter packages pub run build_runner build --delete-conflicting-outputs
 
-      # - name: Run analyzer
-      #   run: fvm flutter analyze
+      # Make analyzer non-blocking for now (you can flip this back later)
+      - name: Run analyzer (non-blocking)
+        continue-on-error: true
+        run: fvm flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build Windows release
         run: fvm flutter build windows --release
@@ -57,7 +81,11 @@ jobs:
         shell: pwsh
         run: |
           $OutDir = "build/windows/x64/runner/Release"
+          if (-not (Test-Path $OutDir)) {
+            Write-Error "Build output not found: $OutDir"
+          }
           $Zip = "OZVault-Windows-x64.zip"
+          if (Test-Path $Zip) { Remove-Item $Zip -Force }
           Compress-Archive -Path "$OutDir/*" -DestinationPath $Zip
 
       - name: Upload artifact
