@@ -13,13 +13,19 @@ add_executable(${BINARY_NAME}
   "runner.exe.manifest"
   "Runner.rc"
   "resource.h"
+  "../flutter/generated_plugin_registrant.cc"
 )
 
 # Apply standard settings supplied by Flutter
 apply_standard_settings(${BINARY_NAME})
 
-# Link Flutter libs
-target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
+# Set Windows subsystem
+set_target_properties(${BINARY_NAME} PROPERTIES
+  WIN32_EXECUTABLE TRUE
+)
+
+# Link Flutter libs and Windows APIs
+target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app dwmapi)
 
 # Include this dir so headers resolve
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
