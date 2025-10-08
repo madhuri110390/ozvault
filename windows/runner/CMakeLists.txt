@@ -1,16 +1,7 @@
-# Application-level CMakeLists.txt for ozvault
-#
-# This file controls the build of the application itself as well as which
-# plugins are built. If you add a new plugin, add it to the list below.
+# Runner-level CMakeLists for ozvault (Windows)
 
-# The name of the executable created for the application. Change this to change
-# the on-disk name of your application.
 set(BINARY_NAME "ozvault")
 
-# Define the application target. To change its name, change BINARY_NAME above,
-# not the value here, or `flutter run` will no longer work.
-#
-# Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME}
   "flutter_window.cpp"
   "flutter_window.h"
@@ -24,20 +15,26 @@ add_executable(${BINARY_NAME}
   "resource.h"
 )
 
-# Apply a standard set of build settings to this target. This can be removed
-# for targets that need different build settings.
+# Apply standard settings supplied by Flutter
 apply_standard_settings(${BINARY_NAME})
 
-# Add dependency libraries and include directories. Add any application-specific
-# dependencies here.
+# Link Flutter libs
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
+
+# Include this dir so headers resolve
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
-# Run the Flutter tool portions of the build. This must not be removed.
-run_flutter_assemble(${BINARY_NAME} "windows" "windows_")
-
-# Only the install-generated bundle's copy of the executable will run
-# correctly.
+# Put the built exe next to Flutter assets bundle
 set_target_properties(${BINARY_NAME} PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${FLUTTER_ASSET_DIR_NAME}"
 )
+
+# Copy Flutter DLLs/plugins after build (Flutter macro writes the right vars)
+add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "$<TARGET_FILE:flutter_wrapper_plugin>"
+    "$<TARGET_FILE_DIR:${BINARY_NAME}>"
+)
+
+# DO NOT call run_flutter_assemble() here. It's driven by the top-level
+# Flutter-managed CMake added via add_subdirectory(flutter).
