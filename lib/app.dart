@@ -11,15 +11,14 @@ import 'features/auth/ui/storage_screen.dart';
 import 'features/auth/domain/auth_notifier.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // TODO: Fix auth state provider
+  // final authState = ref.watch(authStateProvider);
 
   return GoRouter(
     initialLocation: '/login',
     redirect: (context, state) {
-      final isAuthenticated = authState.maybeWhen(
-        authenticated: (_) => true,
-        orElse: () => false,
-      );
+      // TODO: Fix auth state
+      const isAuthenticated = false; // Temporarily disabled
       final isLoggingIn = state.uri.path == '/login';
 
       if (!isAuthenticated && !isLoggingIn) {

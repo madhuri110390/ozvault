@@ -12,7 +12,8 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authStateProvider);
+    // TODO: Fix auth state provider
+    // final authState = ref.watch(authStateProvider);
     
     return Scaffold(
       appBar: AppBar(
