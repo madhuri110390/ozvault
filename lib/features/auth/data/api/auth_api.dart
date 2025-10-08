@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 import '../models/login_request.dart';
 import '../models/login_response.dart';
+import '../models/user_profile_response.dart';
 
 part 'auth_api.g.dart';
 
@@ -13,5 +14,5 @@ abstract class AuthApi {
   Future<LoginResponse> login(@Body() LoginRequest request);
 
   @GET('/api/v1/user')
-  Future<LoginResponse> getUserProfile();
+  Future<UserProfileResponse> getUserProfile();
 }

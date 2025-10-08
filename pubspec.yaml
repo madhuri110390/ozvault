@@ -97,6 +97,12 @@ flutter_launcher_icons:
   windows:
     generate: true
     image_path: assets/icons/oz_vault_icons/oz_vault_icon_1024.png
+  macos:
+    generate: true
+    image_path: assets/icons/oz_vault_icons/oz_vault_icon_1024.png
+  linux:
+    generate: true
+    image_path: assets/icons/oz_vault_icons/oz_vault_icon_1024.png
   image_path_ios: assets/icons/oz_vault_icons/ios_1024.png
   image_path_android: assets/icons/oz_vault_icons/android_playstore_512.png
   adaptive_icon_background: assets/icons/oz_vault_icons/android_adaptive_background_108.png

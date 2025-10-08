@@ -20,9 +20,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> _checkAuthStatus() async {
     try {
+      state = const AuthState.loading();
       final isAuthenticated = await _repository.isAuthenticated();
       if (isAuthenticated) {
-        state = const AuthState.authenticated();
+        // Fetch user profile to get complete user data
+        final user = await _repository.getUserProfile();
+        state = AuthState.authenticated(user: user);
       } else {
         state = const AuthState.unauthenticated();
       }
@@ -45,7 +48,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       state = const AuthState.loading();
       final response = await _repository.login(email, password);
-      state = AuthState.authenticated(user: response.data.user);
+      // Fetch complete user profile after login
+      final user = await _repository.getUserProfile();
+      state = AuthState.authenticated(user: user);
     } on AuthException catch (e) {
       state = AuthState.error(e.message);
     } catch (e) {

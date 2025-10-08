@@ -12,18 +12,14 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // TODO: Fix auth state provider
-    // final authState = ref.watch(authStateProvider);
+    final authState = ref.watch(authStateProvider);
     
     return Scaffold(
       appBar: AppBar(
         title: const Text('OZ Vault'),
-        // actions: [
-        //   IconButton(
-        //     icon: const Icon(Icons.settings),
-        //     onPressed: () => context.go('/settings'),
-        //   ),
-        // ],
+        backgroundColor: AppTheme.primaryDark,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: authState.when(
         initial: () => const Center(child: CircularProgressIndicator()),

@@ -34,41 +34,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    // TODO: Fix auth notifier
-    // final authNotifier = ref.read(authStateProvider.notifier);
-    // await authNotifier.login(_emailController.text, _passwordController.text);
-    
-    // Temporarily navigate to home for testing
-    if (mounted) {
-      context.go('/home');
-    }
+    final authNotifier = ref.read(authStateProvider.notifier);
+    await authNotifier.login(_emailController.text, _passwordController.text);
   }
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Fix auth state provider
-    // final authState = ref.watch(authStateProvider);
-    const isLoading = false; // Temporarily disabled
+    final authState = ref.watch(authStateProvider);
+    final isLoading = authState.maybeWhen(
+      loading: () => true,
+      orElse: () => false,
+    );
     
-    // TODO: Fix auth state listener
-    // ref.listen<AuthState>(authStateProvider, (previous, next) {
-    //   next.when(
-    //     initial: () {},
-    //     loading: () {},
-    //     authenticated: (user) {
-    //       context.go('/home');
-    //     },
-    //     unauthenticated: () {},
-    //     error: (message) {
-    //       ScaffoldMessenger.of(context).showSnackBar(
-    //         SnackBar(
-    //           content: Text(message),
-    //           backgroundColor: Theme.of(context).colorScheme.error,
-    //         ),
-    //       );
-    //     },
-    //   );
-    // });
+    // Listen to auth state changes
+    ref.listen<AuthState>(authStateProvider, (previous, next) {
+      next.when(
+        initial: () {},
+        loading: () {},
+        authenticated: (user) {
+          if (mounted) {
+            context.go('/home');
+          }
+        },
+        unauthenticated: () {},
+        error: (message) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(message),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+            );
+          }
+        },
+      );
+    });
 
     return Scaffold(
       body: Container(

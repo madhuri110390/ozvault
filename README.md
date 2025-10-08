@@ -9,7 +9,7 @@ A secure Flutter application for storing and playing encrypted media files. OZ V
 - **Media Playback**: Play audio, video, view images and PDFs within the app
 - **No Export/Share**: Content can only be viewed within the app
 - **Delta Sync**: Efficient synchronization of purchased items
-- **Cross-Platform**: Supports Android and Windows
+- **Cross-Platform**: Supports Android, iOS, Windows, macOS, Linux, and Web
 
 ## Tech Stack
 
@@ -29,7 +29,10 @@ A secure Flutter application for storing and playing encrypted media files. OZ V
 - Dart SDK (>=3.0.0)
 - Android Studio / VS Code
 - Android SDK (for Android development)
+- Xcode (for iOS development)
 - Visual Studio (for Windows development)
+- Xcode Command Line Tools (for macOS development)
+- Linux development tools (for Linux development)
 
 ## Installation
 
@@ -81,33 +84,96 @@ flutter build apk --dart-define=BASE_URL=https://api.example.com --dart-define=D
 
 ## Building and Running
 
+### Quick Start (Cross-Platform)
+
+Use the provided build scripts for easy cross-platform building:
+
+```bash
+# Build all platforms (Unix/Linux/macOS)
+./build_all_platforms.sh --all
+
+# Build all platforms (Windows)
+build_all_platforms.bat --all
+
+# Build specific platform
+./build_all_platforms.sh --platform web
+./build_all_platforms.sh --platform android
+./build_all_platforms.sh --platform ios
+./build_all_platforms.sh --platform windows
+./build_all_platforms.sh --platform macos
+./build_all_platforms.sh --platform linux
+
+# Build in debug mode
+./build_all_platforms.sh --debug --all
+```
+
 ### Development
 
 ```bash
+# Run on Web (Chrome)
+flutter run -d chrome --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
+
 # Run on Android
-flutter run --dart-define=BASE_URL=https://dev-api.example.com --dart-define=DEBUG=true
+flutter run --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
+
+# Run on iOS
+flutter run -d ios --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
 
 # Run on Windows
-flutter run -d windows --dart-define=BASE_URL=https://dev-api.example.com --dart-define=DEBUG=true
+flutter run -d windows --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
+
+# Run on macOS
+flutter run -d macos --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
+
+# Run on Linux
+flutter run -d linux --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
 ```
 
 ### Production Builds
+
+#### Web
+
+```bash
+# Build Web app
+flutter build web --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --web-renderer html --release
+```
 
 #### Android
 
 ```bash
 # Build APK
-flutter build apk --dart-define=BASE_URL=https://api.example.com --dart-define=DEBUG=false
+flutter build apk --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release --obfuscate --split-debug-info=build/debug-info
 
 # Build App Bundle (recommended for Play Store)
-flutter build appbundle --dart-define=BASE_URL=https://api.example.com --dart-define=DEBUG=false
+flutter build appbundle --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release --obfuscate --split-debug-info=build/debug-info
+```
+
+#### iOS
+
+```bash
+# Build iOS app
+flutter build ios --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release --no-codesign
 ```
 
 #### Windows
 
 ```bash
 # Build Windows executable
-flutter build windows --dart-define=BASE_URL=https://api.example.com --dart-define=DEBUG=false
+flutter build windows --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release
+```
+
+#### macOS
+
+```bash
+# Build macOS app
+flutter build macos --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release
+```
+
+#### Linux
+
+```bash
+# Build Linux app
+flutter build linux --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release
 ```
 
 ## Android Permissions

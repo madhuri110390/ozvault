@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/auth/domain/auth_notifier.dart';
-// import 'features/auth/domain/auth_state.dart';
+import 'features/auth/domain/auth_state.dart';
 import 'features/auth/ui/login_screen.dart';
 import 'features/manifest/ui/library_screen.dart';
 // TODO: Fix player and viewer imports
@@ -15,13 +15,15 @@ import 'features/auth/ui/storage_screen.dart';
 import 'features/home/ui/home_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // TODO: Fix auth state
-  // final authState = ref.watch(authStateProvider);
+  final authState = ref.watch(authStateProvider);
   
   return GoRouter(
     initialLocation: '/login',
     redirect: (context, state) {
-      const isAuthenticated = false; // TODO: Fix auth state
+      final isAuthenticated = authState.maybeWhen(
+        authenticated: (_) => true,
+        orElse: () => false,
+      );
       final isLoggingIn = state.uri.path == '/login';
       
       if (!isAuthenticated && !isLoggingIn) {

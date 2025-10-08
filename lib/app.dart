@@ -9,16 +9,18 @@ import 'features/auth/ui/settings_screen.dart';
 import 'features/auth/ui/account_screen.dart';
 import 'features/auth/ui/storage_screen.dart';
 import 'features/auth/domain/auth_notifier.dart';
+import 'features/auth/domain/auth_state.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  // TODO: Fix auth state provider
-  // final authState = ref.watch(authStateProvider);
+  final authState = ref.watch(authStateProvider);
 
   return GoRouter(
     initialLocation: '/login',
     redirect: (context, state) {
-      // TODO: Fix auth state
-      const isAuthenticated = false; // Temporarily disabled
+      final isAuthenticated = authState.maybeWhen(
+        authenticated: (_) => true,
+        orElse: () => false,
+      );
       final isLoggingIn = state.uri.path == '/login';
 
       if (!isAuthenticated && !isLoggingIn) {
