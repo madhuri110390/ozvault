@@ -68,8 +68,8 @@ class WindowsSecureStorage {
       if (_storagePath == null) await _initialize();
       
       final content = jsonEncode(_cache);
-      final encrypted = _encrypt(content);
-      final encoded = base64Encode(encrypted);
+      final encryptedBytes = _encrypt(content);
+      final encoded = base64Encode(encryptedBytes);
       
       final file = File(_storagePath!);
       await file.writeAsString(encoded);
@@ -80,30 +80,25 @@ class WindowsSecureStorage {
     }
   }
   
-  static String _encrypt(String data) {
+  static List<int> _encrypt(String data) {
     // Simple XOR encryption for Windows (not production-grade)
     final key = _getOrCreateKey();
     final bytes = utf8.encode(data);
     final encrypted = <int>[];
-    
     for (int i = 0; i < bytes.length; i++) {
       encrypted.add(bytes[i] ^ key[i % key.length]);
     }
-    
-    return String.fromCharCodes(encrypted);
+    return encrypted;
   }
   
-  static String _decrypt(String encrypted) {
+  static String _decrypt(List<int> encrypted) {
     // Simple XOR decryption for Windows
     final key = _getOrCreateKey();
-    final bytes = utf8.encode(encrypted);
     final decrypted = <int>[];
-    
-    for (int i = 0; i < bytes.length; i++) {
-      decrypted.add(bytes[i] ^ key[i % key.length]);
+    for (int i = 0; i < encrypted.length; i++) {
+      decrypted.add(encrypted[i] ^ key[i % key.length]);
     }
-    
-    return String.fromCharCodes(decrypted);
+    return utf8.decode(decrypted);
   }
   
   static List<int> _getOrCreateKey() {
