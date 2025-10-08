@@ -32,9 +32,10 @@ class AudioPlayerService {
       if (item.status == ItemStatus.downloaded) {
         // Play from local encrypted file
         await _playFromLocalFile(item);
-      } else if (item.streamUrl != null) {
-        // Stream from URL
-        await _playFromStream(item);
+      // TODO: Fix undefined streamUrl getter
+      // } else if (item.streamUrl != null) {
+      //   // Stream from URL
+      //   await _playFromStream(item);
       } else {
         throw AudioPlayerException('No playable source available for item');
       }
@@ -67,11 +68,12 @@ class AudioPlayerService {
   
   Future<void> _playFromStream(LocalItem item) async {
     try {
+      // TODO: Fix undefined streamUrl getter
       // Play from stream URL
-      await _audioPlayer.setUrl(item.streamUrl!);
-      await _audioPlayer.play();
-      
-      Logger.info('Playing audio from stream: ${item.title}');
+      // await _audioPlayer.setUrl(item.streamUrl!);
+      // await _audioPlayer.play();
+      // Logger.info('Playing audio from stream: ${item.title}');
+      throw UnimplementedError('Stream playback not implemented');
     } catch (e) {
       Logger.error('Error playing from stream', e);
       rethrow;

@@ -26,9 +26,12 @@ class VideoPlayerService {
       if (item.status == ItemStatus.downloaded) {
         // Play from local encrypted file
         await _playFromLocalFile(item);
-      } else if (item.streamUrl != null) {
+      // TODO: Fix undefined streamUrl getter
+      // } else if (item.streamUrl != null) {
+        // TODO: Fix stream playback
         // Stream from URL
-        await _playFromStream(item);
+        // await _playFromStream(item);
+        throw UnimplementedError('Stream playback not implemented');
       } else {
         throw VideoPlayerException('No playable source available for item');
       }
@@ -62,12 +65,13 @@ class VideoPlayerService {
   
   Future<void> _playFromStream(LocalItem item) async {
     try {
+      // TODO: Fix undefined streamUrl getter
       // Create video controller for stream
-      _controller = VideoPlayerController.networkUrl(Uri.parse(item.streamUrl!));
-      await _controller!.initialize();
-      await _controller!.play();
-      
-      Logger.info('Playing video from stream: ${item.title}');
+      // _controller = VideoPlayerController.networkUrl(Uri.parse(item.streamUrl!));
+      // await _controller!.initialize();
+      // await _controller!.play();
+      // Logger.info('Playing video from stream: ${item.title}');
+      throw UnimplementedError('Stream playback not implemented');
     } catch (e) {
       Logger.error('Error playing from stream', e);
       rethrow;

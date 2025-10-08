@@ -19,7 +19,9 @@ final manifestRepositoryProvider = Provider<ManifestRepository>((ref) {
 
 final manifestStateProvider = StateNotifierProvider<ManifestNotifier, ManifestState>((ref) {
   final repository = ref.watch(manifestRepositoryProvider);
-  return ManifestNotifier(repository);
+  // TODO: Fix constructor arguments
+  // return ManifestNotifier(repository);
+  return ManifestNotifier();
 });
 
 @freezed

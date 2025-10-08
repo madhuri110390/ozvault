@@ -17,7 +17,8 @@ class PdfViewerService {
       if (item.status == ItemStatus.downloaded) {
         // Decrypt local file
         return await _downloadManager.decryptItem(item.id);
-      } else if (item.streamUrl != null) {
+      // TODO: Fix undefined streamUrl getter
+      // } else if (item.streamUrl != null) {
         // For now, we can't stream PDFs directly
         // In a real implementation, you might want to download and cache
         throw PdfViewerException('PDF not downloaded. Please download first.');

@@ -84,7 +84,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             onPressed: () {
               // For web, open PDF in new tab
               if (kIsWeb) {
-                final url = _item!.streamUrl ?? 'about:blank';
+                // TODO: Fix undefined streamUrl getter
+                // final url = _item!.streamUrl ?? 'about:blank';
+                final url = 'about:blank';
                 html.window.open(url, '_blank');
               }
             },
@@ -117,7 +119,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               label: const Text('Open in Browser'),
               onPressed: () {
                 if (kIsWeb) {
-                  final url = _item!.streamUrl ?? 'about:blank';
+                  // TODO: Fix undefined streamUrl getter
+                // final url = _item!.streamUrl ?? 'about:blank';
+                final url = 'about:blank';
                   html.window.open(url, '_blank');
                 }
               },

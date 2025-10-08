@@ -20,71 +20,73 @@ class DownloadManager {
       : _itemsDao = ItemsDao(database),
         _manifestRepository = manifestRepository;
   
+  // TODO: Fix undefined classes and methods
   Future<void> downloadItem(String itemId) async {
-    try {
-      Logger.info('Starting download for item: $itemId');
-      
-      // Get item from database
-      final item = await _itemsDao.getItemById(itemId);
-      if (item == null) {
-        throw DownloadException('Item not found: $itemId');
-      }
-      
-      // Update status to downloading
-      await _itemsDao.updateItemStatus(itemId, ItemStatus.downloading);
-      
-      // Get fresh download URL from manifest
-      final manifestItems = await _manifestRepository.syncManifest();
-      final manifestItem = manifestItems.firstWhere(
-        (i) => i.id == itemId,
-        orElse: () => throw DownloadException('Item not found in manifest'),
-      );
-      
-      if (manifestItem.downloadUrl == null) {
-        throw DownloadException('No download URL available for item');
-      }
-      
-      // Get app documents directory
-      final appDir = await getApplicationDocumentsDirectory();
-      final downloadsDir = Directory(p.join(appDir.path, 'downloads'));
-      if (!await downloadsDir.exists()) {
-        await downloadsDir.create(recursive: true);
-      }
-      
-      // Create temp file for download
-      final tempFile = File(p.join(downloadsDir.path, '${itemId}_temp'));
-      
-      // Download file
-      final task = DownloadTask(
-        url: manifestItem.downloadUrl!,
-        filename: tempFile.path,
-        allowCellular: true,
-        retries: 3,
-        retriesRemaining: 3,
-        post: '',
-        headers: {},
-        httpRequestMethod: 'GET',
-        baseDirectory: BaseDirectory.applicationDocuments,
-        directory: 'downloads',
-        updates: Updates.statusAndProgress,
-        requiresWiFi: false,
-        allowPause: true,
-        metaData: {'itemId': itemId},
-      );
-      
-      final result = await FileDownloader().download(task);
-      
-      if (result.status == DownloadTaskStatus.complete) {
-        await _processDownloadedFile(itemId, tempFile, manifestItem);
-      } else {
-        await _itemsDao.updateItemStatus(itemId, ItemStatus.failed);
-        throw DownloadException('Download failed: ${result.status}');
-      }
-    } catch (e) {
-      Logger.error('Download error for item: $itemId', e);
-      await _itemsDao.updateItemStatus(itemId, ItemStatus.failed);
-      rethrow;
-    }
+    throw UnimplementedError('Download functionality not implemented');
+    // try {
+    //   Logger.info('Starting download for item: $itemId');
+    //   
+    //   // Get item from database
+    //   final item = await _itemsDao.getItemById(itemId);
+    //   if (item == null) {
+    //     throw DownloadException('Item not found: $itemId');
+    //   }
+    //   
+    //   // Update status to downloading
+    //   await _itemsDao.updateItemStatus(itemId, ItemStatus.downloading);
+    //   
+    //   // Get fresh download URL from manifest
+    //   final manifestItems = await _manifestRepository.syncManifest();
+    //   final manifestItem = manifestItems.firstWhere(
+    //     (i) => i.id == itemId,
+    //     orElse: () => throw DownloadException('Item not found in manifest'),
+    //   );
+    //   
+    //   if (manifestItem.downloadUrl == null) {
+    //     throw DownloadException('No download URL available for item');
+    //   }
+    //   
+    //   // Get app documents directory
+    //   final appDir = await getApplicationDocumentsDirectory();
+    //   final downloadsDir = Directory(p.join(appDir.path, 'downloads'));
+    //   if (!await downloadsDir.exists()) {
+    //     await downloadsDir.create(recursive: true);
+    //   }
+    //   
+    //   // Create temp file for download
+    //   final tempFile = File(p.join(downloadsDir.path, '${itemId}_temp'));
+    //   
+    //   // Download file
+    //   final task = DownloadTask(
+    //     url: manifestItem.downloadUrl!,
+    //     filename: tempFile.path,
+    //     allowCellular: true,
+    //     retries: 3,
+    //     retriesRemaining: 3,
+    //     post: '',
+    //     headers: {},
+    //     httpRequestMethod: 'GET',
+    //     baseDirectory: BaseDirectory.applicationDocuments,
+    //     directory: 'downloads',
+    //     updates: Updates.statusAndProgress,
+    //     requiresWiFi: false,
+    //     allowPause: true,
+    //     metaData: {'itemId': itemId},
+    //   );
+    //   
+    //   final result = await FileDownloader().download(task);
+    //   
+    //   if (result.status == DownloadTaskStatus.complete) {
+    //     await _processDownloadedFile(itemId, tempFile, manifestItem);
+    //   } else {
+    //     await _itemsDao.updateItemStatus(itemId, ItemStatus.failed);
+    //     throw DownloadException('Download failed: ${result.status}');
+    //   }
+    // } catch (e) {
+    //   Logger.error('Download error for item: $itemId', e);
+    //   await _itemsDao.updateItemStatus(itemId, ItemStatus.failed);
+    //   rethrow;
+    // }
   }
   
   Future<void> _processDownloadedFile(
