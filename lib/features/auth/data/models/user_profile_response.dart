@@ -5,7 +5,7 @@ part 'user_profile_response.freezed.dart';
 part 'user_profile_response.g.dart';
 
 @freezed
-class UserProfileResponse with _$UserProfileResponse {
+abstract class UserProfileResponse with _$UserProfileResponse {
   const factory UserProfileResponse({
     required bool success,
     required UserProfileData data,
@@ -16,7 +16,7 @@ class UserProfileResponse with _$UserProfileResponse {
 }
 
 @freezed
-class UserProfileData with _$UserProfileData {
+abstract class UserProfileData with _$UserProfileData {
   const factory UserProfileData({
     required User user,
   }) = _UserProfileData;

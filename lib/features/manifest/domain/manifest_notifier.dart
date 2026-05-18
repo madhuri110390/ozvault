@@ -5,6 +5,7 @@ import '../data/models/download_item.dart';
 import '../../downloads/data/models/local_item.dart';
 import '../../downloads/data/database/database.dart';
 import '../../../../core/logging/logger.dart';
+import '../../downloads/domain/downloads_notifier.dart';
 
 part 'manifest_notifier.freezed.dart';
 
@@ -14,14 +15,13 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 
 final manifestRepositoryProvider = Provider<ManifestRepository>((ref) {
   final database = ref.watch(appDatabaseProvider);
-  return ManifestRepository(database);
+  final itemsDao = ref.watch(itemsDaoProvider);
+  return ManifestRepository(database: database, itemsDao: itemsDao);
 });
 
 final manifestStateProvider = StateNotifierProvider<ManifestNotifier, ManifestState>((ref) {
   final repository = ref.watch(manifestRepositoryProvider);
-  // TODO: Fix constructor arguments
-  // return ManifestNotifier(repository);
-  return ManifestNotifier();
+  return ManifestNotifier(repository);
 });
 
 @freezed

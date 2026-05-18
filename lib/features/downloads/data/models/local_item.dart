@@ -6,7 +6,7 @@ part 'local_item.freezed.dart';
 part 'local_item.g.dart';
 
 @freezed
-class LocalItem with _$LocalItem {
+abstract class LocalItem with _$LocalItem {
   const factory LocalItem({
     required String id,
     @JsonKey(fromJson: _downloadTypeFromJson, toJson: _downloadTypeToJson) required DownloadType type,

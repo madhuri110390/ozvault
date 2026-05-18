@@ -1,11 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'download_item.dart';
 
 part 'download_response.freezed.dart';
 part 'download_response.g.dart';
 
 @freezed
-class DownloadResponse with _$DownloadResponse {
+abstract class DownloadResponse with _$DownloadResponse {
   const factory DownloadResponse({
     required bool success,
     required DownloadData data,
@@ -16,7 +15,7 @@ class DownloadResponse with _$DownloadResponse {
 }
 
 @freezed
-class DownloadData with _$DownloadData {
+abstract class DownloadData with _$DownloadData {
   const factory DownloadData({
     required List<DownloadItem> downloads,
   }) = _DownloadData;
@@ -26,7 +25,7 @@ class DownloadData with _$DownloadData {
 }
 
 @freezed
-class DownloadItem with _$DownloadItem {
+abstract class DownloadItem with _$DownloadItem {
   const factory DownloadItem({
     required int id,
     @JsonKey(name: 'transactable_id') required int transactableId,
@@ -38,7 +37,7 @@ class DownloadItem with _$DownloadItem {
 }
 
 @freezed
-class Transactable with _$Transactable {
+abstract class Transactable with _$Transactable {
   const factory Transactable({
     required int id,
     required String title,
@@ -51,4 +50,5 @@ class Transactable with _$Transactable {
   factory Transactable.fromJson(Map<String, dynamic> json) =>
       _$TransactableFromJson(json);
 }
+
 

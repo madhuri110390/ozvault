@@ -40,8 +40,23 @@ class ImageService {
   
   // Alternative: Use a working CORS proxy
   static String getWorkingProxyUrl(String originalUrl) {
-    // Try a different approach - use a proxy that's known to work
-    return 'https://images.weserv.nl/?url=${Uri.encodeComponent(originalUrl)}';
+    if (originalUrl.isEmpty) return '';
+
+    // 1. Resolve relative URLs to absolute URLs
+    String resolvedUrl = originalUrl;
+    if (!originalUrl.startsWith('http://') && !originalUrl.startsWith('https://')) {
+      final base = 'https://openzippers.com';
+      resolvedUrl = originalUrl.startsWith('/')
+          ? '$base$originalUrl'
+          : '$base/$originalUrl';
+    }
+
+    // 2. Only use proxy on Web to bypass CORS. On mobile/desktop, use direct URL.
+    if (kIsWeb) {
+      return 'https://images.weserv.nl/?url=${Uri.encodeComponent(resolvedUrl)}';
+    } else {
+      return resolvedUrl;
+    }
   }
   
   // Test if an image URL is accessible

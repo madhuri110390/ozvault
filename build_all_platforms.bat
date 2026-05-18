@@ -40,7 +40,7 @@ echo [INFO] Generating app icons...
 %FLUTTER_CMD% packages pub run flutter_launcher_icons:main
 
 REM Build configurations
-set BASE_URL=https://dev-streaming.openzippers.com
+set BASE_URL=https://openzippers.com
 set DEBUG_FLAG=true
 
 REM Parse command line arguments

@@ -8,7 +8,7 @@ part 'manifest_api.g.dart';
 abstract class ManifestApi {
   factory ManifestApi(Dio dio, {String baseUrl}) = _ManifestApi;
 
-  @GET('/api/downloads')
+  @GET('/api/v1/downloads')
   Future<List<DownloadItem>> getDownloads({
     @Query('since') String? since,
     @Query('cursor') String? cursor,

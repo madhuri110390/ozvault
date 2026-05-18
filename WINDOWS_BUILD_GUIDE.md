@@ -11,7 +11,11 @@
    - Add Flutter to your PATH
    - Run `flutter doctor` to verify installation
 
-3. **Git** (for version control)
+3. **NuGet.exe** (for Windows native dependencies)
+   - Will be automatically downloaded by the build script
+   - Or run `powershell -ExecutionPolicy Bypass -File setup_nuget.ps1` manually
+
+4. **Git** (for version control)
 
 ## Building the Windows Executable
 
@@ -30,6 +34,12 @@
 2. Navigate to the project directory
 3. Run the following commands:
 
+**Option A: Using PowerShell script (handles NuGet automatically)**
+```powershell
+powershell -ExecutionPolicy Bypass -File flutter_run_windows.ps1 run -d windows --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=true
+```
+
+**Option B: Direct Flutter commands**
 ```cmd
 # Clean previous builds
 flutter clean
@@ -41,8 +51,10 @@ flutter pub get
 flutter packages pub run build_runner build --delete-conflicting-outputs
 
 # Build for Windows (Release)
-flutter build windows --dart-define=BASE_URL=https://dev-streaming.openzippers.com --dart-define=DEBUG=false --release
+flutter build windows --dart-define=BASE_URL=https://openzippers.com --dart-define=DEBUG=false --release
 ```
+
+**Note**: If you see "Nuget.exe not found, trying to download or use cached version" - this is just an informational message. Flutter will automatically download NuGet.exe if needed, or use the cached version we've already set up.
 
 ## Troubleshooting Common Issues
 
@@ -115,7 +127,36 @@ flutter build windows --dart-define=BASE_URL=https://dev-streaming.openzippers.c
    flutter upgrade
    ```
 
-### Issue 4: Plugin Issues
+### Issue 4: NuGet.exe Not Found
+
+**Problem**: "Nuget.exe not found, trying to download or use cached version"
+
+**Solutions**:
+
+1. **Automatic Setup (Recommended)**:
+   Run the setup script before building:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File setup_nuget.ps1
+   ```
+   This will download NuGet.exe to Flutter's cache directory.
+
+2. **Manual Installation**:
+   - Download NuGet.exe from: https://www.nuget.org/downloads
+   - Place it in one of these locations:
+     - `%LOCALAPPDATA%\Pub\Cache\bin\nuget.exe` (Flutter cache)
+     - Add to PATH: `%LOCALAPPDATA%\Microsoft\NuGet\` or `C:\NuGet\`
+
+3. **The build script automatically checks for NuGet**:
+   The `build_windows.bat` script will automatically run the setup script if NuGet is not found.
+
+4. **Note**: Flutter will attempt to download NuGet.exe automatically if it's not found, but pre-downloading it speeds up the build process.
+
+5. **Suppressing the Message**: The message "Nuget.exe not found, trying to download or use cached version" is informational. Flutter will handle downloading NuGet.exe automatically if needed. To avoid this message:
+   - Use the `build_windows.bat` script (automatically adds NuGet to PATH)
+   - Or use `flutter_run_windows.ps1` for running Flutter commands
+   - Or manually add `%LOCALAPPDATA%\Pub\Cache\bin` to your system PATH
+
+### Issue 5: Plugin Issues
 
 **Problem**: Plugins don't work on Windows
 

@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'connection.dart';
 
-QueryExecutor _openConnection() {
+QueryExecutor openConnectionImpl() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
     final file = File(p.join(dbFolder.path, 'oz_vault.db'));

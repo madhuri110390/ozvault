@@ -20,8 +20,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     // Pre-fill with hardcoded credentials for testing
-    _emailController.text = 'jeromek@gmail.com';
-    _passwordController.text = '12345678';
+    _emailController.text = '';
+    _passwordController.text = '';
   }
 
   @override
@@ -41,11 +41,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
-    final isLoading = authState.maybeWhen(
-      loading: () => true,
-      orElse: () => false,
-    );
-    
+    // final isLoading = authState.maybeWhen(
+    //   loading: () => true,
+    //   orElse: () => false,
+    // );
+    //
     // Listen to auth state changes
     ref.listen<AuthState>(authStateProvider, (previous, next) {
       next.when(
@@ -69,16 +69,29 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         },
       );
     });
+    final isInitializing = authState.maybeWhen(
+      initial: () => true,
+      orElse: () => false,
+    );
+    final isLoading = authState.maybeWhen(
+      loading: () => true,
+      orElse: () => false,
+    );
 
+    if (isInitializing) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
             colors: [
-              Theme.of(context).colorScheme.primary.withOpacity(0.1),
-              Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+              Color(0xFF1A1B2E),
+              Color(0xFF16213E),
             ],
           ),
         ),
@@ -86,12 +99,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: SingleChildScrollView(
             child: Card(
               margin: const EdgeInsets.all(24),
-              elevation: 8,
+              elevation: 20,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(32),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF2A2D3A),
+                      Color(0xFF1E212E),
+                    ],
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(40),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -99,62 +124,79 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     children: [
                       // Logo Section
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-                          shape: BoxShape.circle,
+                          color: const Color(0xFF3A3D4A),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.3),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
                         child: Image.asset(
-                          'assets/icons/oz_vault_icons/oz_vault_icon_1024.png',
-                          height: 80,
-                          width: 80,
+                          'assets/icons/oz_vault_icons/oz-vault-final.png',
+                          height: 100,
+                          width: 100,
+                          fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
-                            return Icon(
-                              Icons.lock_outline,
-                              size: 80,
-                              color: Theme.of(context).colorScheme.primary,
+                            return Container(
+                              height: 100,
+                              width: 100,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.lock_outline,
+                                size: 60,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                             );
                           },
                         ),
                       ),
                       const SizedBox(height: 24),
-                      
-                      // Title Section
-                      Text(
-                        'OZ Vault',
-                        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
+                        Text(
+                          'Secure Media Storage',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: const Color(0xFFB0B3B8),
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Secure Media Storage',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w500,
+                        const SizedBox(height: 8),
+                        Text(
+                          'Sign in to access your content',
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: const Color(0xFFB0B3B8),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Sign in to access your content',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
                       const SizedBox(height: 40),
                       
                       // Form Fields
                       TextFormField(
                         controller: _emailController,
+                        style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Email Address',
-                          prefixIcon: const Icon(Icons.email_outlined),
+                          labelStyle: const TextStyle(color: Color(0xFFB0B3B8)),
+                          prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFFB0B3B8)),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF4A4D5A)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF4A4D5A)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF6366F1)),
                           ),
                           filled: true,
-                          fillColor: Theme.of(context).colorScheme.surface,
+                          fillColor: const Color(0xFF3A3D4A),
                         ),
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
@@ -171,14 +213,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: 20),
                       TextFormField(
                         controller: _passwordController,
+                        style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outlined),
+                          labelStyle: const TextStyle(color: Color(0xFFB0B3B8)),
+                          prefixIcon: const Icon(Icons.lock_outlined, color: Color(0xFFB0B3B8)),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF4A4D5A)),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF4A4D5A)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF6366F1)),
                           ),
                           filled: true,
-                          fillColor: Theme.of(context).colorScheme.surface,
+                          fillColor: const Color(0xFF3A3D4A),
                         ),
                         obscureText: true,
                         textInputAction: TextInputAction.done,
@@ -228,12 +281,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Text(
                         'Secure • Encrypted • Private',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          color: const Color(0xFFB0B3B8),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),

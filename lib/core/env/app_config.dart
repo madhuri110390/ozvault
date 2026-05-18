@@ -3,12 +3,16 @@ import 'package:flutter/foundation.dart';
 class AppConfig {
   static const String _baseUrlKey = 'BASE_URL';
   static const String _debugKey = 'DEBUG';
+  static const String userIdKey = 'user_id';
+
 
   static String get baseUrl {
     const baseUrl = String.fromEnvironment(_baseUrlKey);
     if (baseUrl.isEmpty) {
       // Default to the OpenZippers dev API
-      return 'https://dev-streaming.openzippers.com';
+     // return 'https://dev-streaming.openzippers.com';
+      return 'https://openzippers.com';
+
     }
     return baseUrl;
   }

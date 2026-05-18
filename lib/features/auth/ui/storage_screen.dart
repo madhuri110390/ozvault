@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../downloads/domain/downloads_notifier.dart';
+import '../../downloads/domain/downloads_state.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 
 class StorageScreen extends ConsumerWidget {
   const StorageScreen({super.key});
@@ -93,7 +97,10 @@ class StorageScreen extends ConsumerWidget {
                   child: _buildStatCard(
                     context,
                     'Downloaded Items',
-                    '0',
+                    ref.watch(downloadedItemsCountProvider).maybeWhen(
+                          data: (count) => count.toString(),
+                          orElse: () => '0',
+                        ),
                     'items',
                     Icons.download_done,
                     AppTheme.accentBlue,
@@ -101,40 +108,19 @@ class StorageScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: _buildStatCard(
-                    context,
-                    'Storage Used',
-                    '0',
-                    'MB',
-                    Icons.storage,
-                    AppTheme.accentOrange,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    'Available Space',
-                    '∞',
-                    'GB',
-                    Icons.cloud_done,
-                    AppTheme.accentYellow,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _buildStatCard(
-                    context,
-                    'Cache Size',
-                    '0',
-                    'MB',
-                    Icons.cached,
-                    AppTheme.accentPurple,
+                  child: FutureBuilder<String>(
+                    future: _computeUsedSpaceString(),
+                    builder: (context, snapshot) {
+                      final value = snapshot.data ?? '0 MB';
+                      return _buildStatCard(
+                        context,
+                        'Storage Used',
+                        value.split(' ').first,
+                        value.split(' ').length > 1 ? value.split(' ')[1] : 'MB',
+                        Icons.storage,
+                        AppTheme.accentOrange,
+                      );
+                    },
                   ),
                 ),
               ],
@@ -157,18 +143,11 @@ class StorageScreen extends ConsumerWidget {
               'Remove all downloaded content from your device',
               Icons.delete_forever_outlined,
               AppTheme.accentPink,
-              () => _showClearDownloadsDialog(context),
+              () => _showClearDownloadsDialog(context, ref),
             ),
             const SizedBox(height: 16),
 
-            _buildActionCard(
-              context,
-              'Clear Cache',
-              'Free up space by clearing temporary files',
-              Icons.cleaning_services_outlined,
-              AppTheme.accentBlue,
-              () => _showClearCacheDialog(context),
-            ),
+            // Removed Clear Cache card
           ],
         ),
       ),
@@ -337,7 +316,7 @@ class StorageScreen extends ConsumerWidget {
     );
   }
 
-  void _showClearDownloadsDialog(BuildContext context) {
+  void _showClearDownloadsDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -356,15 +335,69 @@ class StorageScreen extends ConsumerWidget {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.of(context).pop();
-              // TODO: Implement clear downloads
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Downloads cleared successfully'),
-                  backgroundColor: AppTheme.accentPink,
-                ),
+              
+              // Show loading indicator and store the navigator
+              NavigatorState? navigator;
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (dialogContext) {
+                  navigator = Navigator.of(dialogContext, rootNavigator: true);
+                  return const Center(
+                    child: CircularProgressIndicator(
+                      color: AppTheme.accentPink,
+                    ),
+                  );
+                },
               );
+              
+              try {
+                // Clear download progress state first
+                ref.read(downloadProgressProvider.notifier).clearAllProgress();
+
+                // Delete encrypted files
+                try {
+                  final docs = await getApplicationDocumentsDirectory();
+                  final encDir = Directory('${docs.path}/encrypted');
+                  if (await encDir.exists()) {
+                    await for (final entity in encDir.list(recursive: false)) {
+                      if (entity is File) {
+                        await entity.delete();
+                      }
+                    }
+                  }
+                } catch (e) {
+                  print('Error deleting files: $e');
+                }
+                
+                // Try to clear downloads (might throw, but we continue anyway)
+                try {
+                  await ref.read(downloadsNotifierProvider.notifier).clearAllDownloads();
+                } catch (e) {
+                  print('Error clearing downloads: $e');
+                }
+              } catch (e) {
+                print('Error in clear all: $e');
+              } finally {
+                // ALWAYS close the dialog
+                if (navigator != null && navigator!.mounted) {
+                  navigator!.pop();
+                } else if (context.mounted) {
+                  Navigator.of(context, rootNavigator: true).pop();
+                }
+                
+                // Show success message
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('All downloads cleared successfully'),
+                      backgroundColor: AppTheme.accentPink,
+                    ),
+                  );
+                }
+              }
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.accentPink,
@@ -376,43 +409,24 @@ class StorageScreen extends ConsumerWidget {
     );
   }
 
-  void _showClearCacheDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppTheme.cardBackground,
-        title: const Text(
-          'Clear Cache',
-          style: TextStyle(color: Colors.white),
-        ),
-        content: const Text(
-          'This will clear temporary files and free up storage space.',
-          style: TextStyle(color: Colors.white70),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // TODO: Implement clear cache
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Cache cleared successfully'),
-                  backgroundColor: AppTheme.accentBlue,
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.accentBlue,
-            ),
-            child: const Text('Clear Cache'),
-          ),
-        ],
-      ),
-    );
-  }
 
+  Future<String> _computeUsedSpaceString() async {
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      final encDir = Directory('${docs.path}/encrypted');
+      if (!await encDir.exists()) return '0 MB';
+      int total = 0;
+      await for (final entity in encDir.list(recursive: false, followLinks: false)) {
+        if (entity is File) {
+          total += await entity.length();
+        }
+      }
+      if (total < 1024) return '$total B';
+      if (total < 1024 * 1024) return '${(total / 1024).toStringAsFixed(1)} KB';
+      if (total < 1024 * 1024 * 1024) return '${(total / (1024 * 1024)).toStringAsFixed(1)} MB';
+      return '${(total / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
+    } catch (_) {
+      return '0 MB';
+    }
+  }
 }

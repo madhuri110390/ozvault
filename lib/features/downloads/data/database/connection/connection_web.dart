@@ -3,7 +3,7 @@ import 'package:drift/web.dart';
 
 import 'connection.dart';
 
-QueryExecutor _openConnection() {
+QueryExecutor openConnectionImpl() {
   return WebDatabase.withStorage(DriftWebStorage.indexedDb('oz_vault'));
 }
 

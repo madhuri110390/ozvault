@@ -1,10 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-
 part 'login_response.freezed.dart';
 part 'login_response.g.dart';
 
 @freezed
-class LoginResponse with _$LoginResponse {
+abstract class LoginResponse with _$LoginResponse {
   const factory LoginResponse({
     required bool success,
     required String message,
@@ -16,7 +15,7 @@ class LoginResponse with _$LoginResponse {
 }
 
 @freezed
-class LoginData with _$LoginData {
+abstract class LoginData with _$LoginData {
   const factory LoginData({
     required User user,
     required String token,
@@ -28,7 +27,7 @@ class LoginData with _$LoginData {
 }
 
 @freezed
-class User with _$User {
+abstract class User with _$User {
   const factory User({
     required int id,
     required String name,

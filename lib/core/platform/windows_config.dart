@@ -42,6 +42,6 @@ class WindowsConfig {
   static double get defaultWindowHeight => 720;
   
   // Windows-specific file handling
-  static String get tempDirectory => Platform.systemTemp;
+  static String get tempDirectory => Directory.systemTemp.path;
   static String get documentsDirectory => Platform.environment['USERPROFILE'] ?? 'C:\\Users\\User';
 }

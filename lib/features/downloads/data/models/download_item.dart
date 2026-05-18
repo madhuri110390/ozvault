@@ -4,7 +4,7 @@ part 'download_item.freezed.dart';
 part 'download_item.g.dart';
 
 @freezed
-class DownloadItem with _$DownloadItem {
+abstract class DownloadItem with _$DownloadItem {
   const factory DownloadItem({
     required String id,
     required String type,

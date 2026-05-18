@@ -88,7 +88,9 @@ class PlatformConfig {
     };
 
     if (isWeb) {
-      headers['Origin'] = 'https://dev-streaming.openzippers.com';
+     // headers['Origin'] = 'https://dev-streaming.openzippers.com';
+    //  headers['Origin']= 'https://dev-streaming.openzippers.com/playlists';
+      headers['Origin']= 'https://openzippers.com/api/v1/playlists';
     }
 
     return headers;

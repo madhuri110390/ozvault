@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../home/ui/home_screen.dart';
 import '../domain/auth_notifier.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/network/image_service.dart';
@@ -111,39 +112,86 @@ class AccountScreen extends ConsumerWidget {
                         ),
                         shape: BoxShape.circle,
                       ),
-                      child: Stack(
-                        children: [
-                          // Default avatar icon (always visible)
-                          const Center(
+                      // child: Stack(
+                      //   children: [
+                      //     // Default avatar icon (always visible)
+                      //     const Center(
+                      //       child: Icon(
+                      //         Icons.person,
+                      //         size: 50,
+                      //         color: Colors.white,
+                      //       ),
+                      //     ),
+                      //     // Try to load actual avatar image (overlay if successful)
+                      //     if (user.avatarUrl != null)
+                      //       ClipOval(
+                      //         child: CachedNetworkImage(
+                      //           imageUrl: ImageService.getWorkingProxyUrl(user.avatarUrl!),
+                      //           width: 100,
+                      //           height: 100,
+                      //           fit: BoxFit.cover,
+                      //           httpHeaders: {
+                      //             'User-Agent': 'OZ-Vault-App/1.0',
+                      //           },
+                      //           placeholder: (context, url) => const SizedBox.shrink(),
+                      //           errorWidget: (context, url, error) => const SizedBox.shrink(),
+                      //         ),
+                      //       ),
+                      //   ],
+                      // ),
+                      child: ClipOval(
+                        child: user.avatarUrl != null && user.avatarUrl!.isNotEmpty
+                            ? CachedNetworkImage(
+                          imageUrl: ImageService.getWorkingProxyUrl(user.avatarUrl!),
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.cover,
+                          httpHeaders: const {
+                            'User-Agent': 'OZ-Vault-App/1.0',
+                          },
+                          placeholder: (context, url) => Container(
+                            color: Colors.grey.shade800,
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => const Center(
                             child: Icon(
                               Icons.person,
                               size: 50,
                               color: Colors.white,
                             ),
                           ),
-                          // Try to load actual avatar image (overlay if successful)
-                          if (user.avatarUrl != null)
-                            ClipOval(
-                              child: CachedNetworkImage(
-                                imageUrl: ImageService.getWorkingProxyUrl(user.avatarUrl!),
-                                width: 100,
-                                height: 100,
-                                fit: BoxFit.cover,
-                                httpHeaders: {
-                                  'User-Agent': 'OZ-Vault-App/1.0',
-                                },
-                                placeholder: (context, url) => const SizedBox.shrink(),
-                                errorWidget: (context, url, error) => const SizedBox.shrink(),
-                              ),
+                        )
+                            : Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                AppTheme.accentYellow.withOpacity(0.8),
+                                AppTheme.accentDarkYellow.withOpacity(0.8),
+                              ],
                             ),
-                        ],
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Icon(
+                              Icons.person,
+                              size: 50,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  user.name,
+                  getUsername(user.username),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 28,
@@ -180,7 +228,7 @@ class AccountScreen extends ConsumerWidget {
             'Personal Information',
             [
               _buildInfoRow('Full Name', user.name),
-              _buildInfoRow('Username', user.username),
+              _buildInfoRow('Username', getUsername(user.username)),
               _buildInfoRow('Email Address', user.email),
             ],
             Icons.person_outline,

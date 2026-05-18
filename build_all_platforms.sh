@@ -65,7 +65,8 @@ print_status "Generating app icons..."
 $FLUTTER_CMD packages pub run flutter_launcher_icons:main
 
 # Build configurations
-BASE_URL="https://dev-streaming.openzippers.com"
+//BASE_URL="https://dev-streaming.openzippers.com"
+BASE_URL="https://openzippers.com"
 DEBUG_FLAG="true"
 
 # Function to build for a specific platform

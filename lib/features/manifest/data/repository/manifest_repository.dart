@@ -50,13 +50,9 @@ class ManifestRepository {
           
           if (needsUpdate) {
             final localItem = downloadItem.toLocalItem(
-              // TODO: Fix type comparison
-              // status: existingItem.status == ItemStatus.downloaded 
-              //     ? ItemStatus.updateAvailable 
-              //     : ItemStatus.notDownloaded,
-              status: existingItem.status == 'downloaded' 
-                  ? 'updateAvailable' 
-                  : 'notDownloaded',
+              status: existingItem.status == ItemStatus.downloaded
+                  ? ItemStatus.updateAvailable
+                  : ItemStatus.notDownloaded,
             );
             await _itemsDao.upsertItem(localItem);
             updatedItems.add(localItem);

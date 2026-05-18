@@ -7,12 +7,16 @@ import '../data/services/image_viewer_service.dart';
 import '../../downloads/data/services/download_manager.dart';
 import '../../downloads/data/database/database.dart';
 import '../../manifest/data/repository/manifest_repository.dart';
+import '../../manifest/domain/manifest_notifier.dart';
+import '../../downloads/domain/downloads_notifier.dart';
 import '../../downloads/data/models/local_item.dart';
 
 class ImageViewerScreen extends ConsumerStatefulWidget {
   final String itemId;
+  final String? imageUrl; // optional direct URL fallback
+  final String? displayTitle;
 
-  const ImageViewerScreen({super.key, required this.itemId});
+  const ImageViewerScreen({super.key, required this.itemId, this.imageUrl, this.displayTitle});
 
   @override
   ConsumerState<ImageViewerScreen> createState() => _ImageViewerScreenState();
@@ -22,6 +26,7 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
   ImageViewerService? _imageViewerService;
   LocalItem? _item;
   File? _tempFile;
+  ImageProvider? _networkImage;
   bool _isLoading = true;
   String? _error;
 
@@ -33,12 +38,30 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
 
   Future<void> _loadImage() async {
     try {
+      // If a direct URL is provided, use it without DB/manifest dependency
+      if (widget.imageUrl != null && widget.imageUrl!.isNotEmpty) {
+        setState(() {
+          _networkImage = NetworkImage(widget.imageUrl!);
+          _isLoading = false;
+        });
+        return;
+      }
+
       // Get item from database
-      final database = ref.read(appDatabaseProvider);
+      final itemsDao = ref.read(itemsDaoProvider);
       final manifestRepository = ref.read(manifestRepositoryProvider);
-      final downloadManager = DownloadManager(database, manifestRepository);
+      final downloadManager = DownloadManager(itemsDao, manifestRepository);
       
-      final item = await manifestRepository.getItemById(widget.itemId);
+      var item = await manifestRepository.getItemById(widget.itemId);
+      // Fallback: force sync manifest once if item isn't in local DB
+      if (item == null) {
+        try {
+          await manifestRepository.syncManifest(forceFullSync: true);
+          item = await manifestRepository.getItemById(widget.itemId);
+        } catch (_) {
+          // ignore sync errors when offline; we'll surface a friendly message below
+        }
+      }
       if (item == null) {
         throw Exception('Item not found');
       }
@@ -74,14 +97,29 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return WillPopScope(
+      onWillPop: () async {
+        if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        } else {
+          context.go('/library');
+        }
+        return false; // Prevent default pop since we handled it
+      },
+      child: Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black54,
-        title: Text(_item?.title ?? 'Image'),
+        title: Text(widget.displayTitle ?? _item?.title ?? 'Image'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/library');
+            }
+          },
         ),
         actions: [
           IconButton(
@@ -91,6 +129,7 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
         ],
       ),
       body: _buildBody(),
+      ),
     );
   }
 
@@ -138,6 +177,19 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
               child: const Text('Retry'),
             ),
           ],
+        ),
+      );
+    }
+
+    if (_networkImage != null) {
+      return PhotoView(
+        imageProvider: _networkImage!,
+        minScale: PhotoViewComputedScale.contained,
+        maxScale: PhotoViewComputedScale.covered * 2.0,
+        initialScale: PhotoViewComputedScale.contained,
+        backgroundDecoration: const BoxDecoration(color: Colors.black),
+        loadingBuilder: (context, event) => const Center(
+          child: CircularProgressIndicator(color: Colors.white),
         ),
       );
     }
