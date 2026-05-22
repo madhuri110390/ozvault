@@ -1,7 +1,7 @@
 name: ozvault
 description: OZ Vault - Secure media storage and playback app
 publish_to: 'none'
-version: 1.0.1+10
+version: 1.0.3+12
 
 environment:
   sdk: ">=3.8.0 <4.0.0"
@@ -10,7 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
+#  in app update
+  in_app_update: ^4.2.3
   # State Management
   hooks_riverpod: ^2.6.1
   flutter_riverpod: ^2.6.1
